@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>LAN Share</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-token="{{ access_token }}">
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">↗</span><span>LAN Share<small>LOCAL TRANSFER</small></span></div>
+    <nav>
+      <a class="nav-link active" href="#overview"><span>⌂</span><span>Overview</span></a>
+      <a class="nav-link" href="#upload"><span>＋</span><span>Upload files</span></a>
+      <a class="nav-link" href="#files"><span>▤</span><span>Shared files</span></a>
+      <a class="nav-link" href="#history"><span>◷</span><span>Transfer history</span></a>
+      <a class="nav-link" href="#connect"><span>⌁</span><span>Connect device</span></a>
+    </nav>
+    <div class="sidebar-bottom"><span class="status-dot"></span> Local network active</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><p class="eyebrow">YOUR PRIVATE NETWORK</p><h1>File sharing workspace</h1></div>
+      <button id="themeToggle" class="theme-toggle" aria-label="Toggle light or dark theme" aria-pressed="false">◐ <span>Appearance</span></button>
+    </header>
+
+    <section id="overview" class="stats-grid">
+      <article class="stat-card"><span>Shared files</span><strong id="fileCount">{{ files|length }}</strong><small>Available to connected devices</small></article>
+      <article class="stat-card"><span>Storage used</span><strong id="storageUsed">—</strong><small>Files stored on this host</small></article>
+      <article class="stat-card"><span>Transfers</span><strong id="transferCount">—</strong><small>Recorded upload/download events</small></article>
+    </section>
+
+    <section class="content-grid">
+      <div class="main-column">
+        <section id="upload" class="panel">
+          <div class="section-heading"><div><p class="eyebrow">SEND TO THIS COMPUTER</p><h2>Upload files</h2></div><span class="pill">Up to 1 GB per request</span></div>
+          <label id="dropzone" class="dropzone">
+            <input id="fileInput" type="file" multiple>
+            <span class="upload-icon">↑</span>
+            <strong>Drop files here to upload</strong>
+            <span>or <u>browse from your device</u></span>
+            <small>Multiple files supported</small>
+          </label>
+          <div id="uploadQueue" class="upload-queue"></div>
+        </section>
+
+        <section id="files" class="panel">
+          <div class="section-heading"><div><p class="eyebrow">AVAILABLE ON THIS HOST</p><h2>Shared files</h2></div><button class="text-button" id="refreshBtn">↻ Refresh</button></div>
+          <div class="file-tools"><div class="search-wrap"><input id="fileSearch" type="search" placeholder="Find a shared file…" aria-label="Search shared files"></div><button class="text-button" id="clearSearch" type="button">Clear</button></div>
+          <div class="file-table-wrap">
+            <table><thead><tr><th>Name</th><th>Size</th><th>Actions</th></tr></thead>
+            <tbody id="fileRows">
+            {% for file in files %}
+              <tr><td><span class="file-icon">▧</span>{{ file.name }}</td><td>{{ (file.size / 1024 / 1024)|round(2) }} MB</td><td><a class="action-link" href="{{ url_for('download', token=access_token, filename=file.name) }}">Download</a></td></tr>
+            {% else %}
+              <tr><td colspan="3" class="empty">No files shared yet. Upload your first file above.</td></tr>
+            {% endfor %}
+            </tbody></table>
+          </div>
+        </section>
+
+        <section id="history" class="panel">
+          <div class="section-heading"><div><p class="eyebrow">RECENT ACTIVITY</p><h2>Transfer history</h2></div></div>
+          <div id="historyList" class="history-list"><p class="muted">Loading transfer history…</p></div>
+        </section>
+      </div>
+
+      <aside class="right-column">
+        <section id="connect" class="panel connect-panel">
+          <p class="eyebrow">QUICK CONNECTION</p><h2>Connect a device</h2>
+          <p class="muted">Scan this QR code with a phone camera connected to the same network.</p>
+          <div class="qr-frame"><img src="{{ url_for('qr_code', token=access_token) }}" alt="LAN Share connection QR code"></div>
+          <div class="address-label">SHARING ADDRESS</div>
+          <div class="address-box"><code id="shareAddress">{{ access_url }}</code><button id="copyAddress" title="Copy address">Copy</button></div>
+          {% if pin_enabled %}<p class="notice">PIN authentication is enabled. Share the PIN separately.</p>{% endif %}
+        </section>
+        <section class="panel device-panel">
+          <p class="eyebrow">HOST INFORMATION</p><h2>This computer</h2>
+          <div class="info-row"><span>LAN address</span><strong>{{ host_ip }}</strong></div>
+          <div class="info-row"><span>Port</span><strong>{{ config_port if config_port else 5000 }}</strong></div>
+          <div class="info-row"><span>Connection</span><strong class="online">● Online</strong></div>
+          <div class="info-row"><span>Storage folder</span><strong>uploads/</strong></div>
+        </section>
+        <section class="safety-note"><strong>Private network only</strong><p>Use on a trusted LAN. Do not expose this server to the public internet or configure router port forwarding.</p></section>
+      </aside>
+    </section>
+    <footer>LAN Share · Files stay on the host computer</footer>
+  </main>
+</div>
+<div id="toast" class="toast" role="status"></div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body></html>
