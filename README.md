@@ -36,17 +36,6 @@ Whether sharing documents, images, videos, or other files, LAN Share aims to mak
 | Local Network | Designed for transfers within the same network |
 | Cloud Independent | No cloud storage dependency |
 
-## Interface
-
-_Add screenshots of your actual application below._
-
-<p align="center">
-  <img src="screenshots/dashboard.png" alt="LAN Share Dashboard" width="90%">
-</p>
-
-<p align="center">
-  <i>LAN Share — Main Dashboard</i>
-</p>
 
 ## Technology Stack
 
